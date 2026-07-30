@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Welcome</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      margin: 0;
+      padding: 2rem;
+      background: #f6f8fa;
+      color: #0b1117;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    h1 { margin: 0; font-size: 1.8rem; }
+    .slider {
+      position: relative;
+      width: 360px;
+      max-width: 90%;
+      height: 200px;
+      overflow: hidden;
+      border-radius: 8px;
+      background: white;
+      box-shadow: 0 6px 18px rgba(10,20,30,0.08);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .slides {
+      display: flex;
+      width: 200%;
+      height: 100%;
+      transition: transform 0.6s ease;
+    }
+    .slide {
+      width: 100%;
+      flex: 0 0 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      padding: 1rem;
+      box-sizing: border-box;
+    }
+    .slide img {
+      max-height: 140px;
+      max-width: 48%;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+    .caption {
+      position: absolute;
+      left: 1rem;
+      bottom: 0.6rem;
+      background: rgba(0,0,0,0.6);
+      color: white;
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    .control {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,0.85);
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(10,20,30,0.12);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+    .control:active { transform: translateY(-50%) scale(0.98); }
+    .prev { left: 8px; }
+    .next { right: 8px; }
+    .dots {
+      display:flex;
+      gap:0.5rem;
+      position: absolute;
+      right: 1rem;
+      bottom: 0.6rem;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.25);
+      cursor: pointer;
+    }
+    .dot.active { background: rgba(0,0,0,0.65); }
+    @media (max-width:420px) {
+      .slide img { max-height: 100px; max-width: 44%; }
+      .slider { height: 150px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Welcome to the Dev2 preview</h1>
+
+  <div class="slider" aria-roledescription="carousel" aria-label="Logos carousel">
+    <div class="slides" id="slides">
+      <div class="slide" aria-hidden="false">
+        <a href="https://github.com" target="_blank" rel="noopener">
+          <img src="https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png" alt="GitHub logo">
+        </a>
+        <div>
+          <strong>GitHub</strong>
+          <p style="margin:0;font-size:0.85rem;color:#444">The home for your code.</p>
+        </div>
+      </div>
+
+      <div class="slide" aria-hidden="true">
+        <a href="https://code.visualstudio.com/" target="_blank" rel="noopener">
+          <img src="https://code.visualstudio.com/assets/images/code-stable.png" alt="Visual Studio Code logo">
+        </a>
+        <div>
+          <strong>Visual Studio Code</strong>
+          <p style="margin:0;font-size:0.85rem;color:#444">A lightweight, extensible editor.</p>
+        </div>
+      </div>
+    </div>
+
+    <button class="control prev" id="prev" aria-label="Previous slide">❮</button>
+    <button class="control next" id="next" aria-label="Next slide">❯</button>
+
+    <div class="caption" id="caption">GitHub</div>
+
+    <div class="dots" id="dots">
+      <div class="dot active" data-index="0" aria-label="Slide 1"></div>
+      <div class="dot" data-index="1" aria-label="Slide 2"></div>
+    </div>
+  </div>
+
+  <p style="max-width:640px;text-align:center;color:#444">
+    This file is ready to be added to the Dev2 branch. Use the controls or let it autoplay.
+  </p>
+
+  <script>
+    (function(){
+      const slidesEl = document.getElementById('slides');
+      const captionEl = document.getElementById('caption');
+      const dots = Array.from(document.querySelectorAll('.dot'));
+      const captions = ['GitHub','Visual Studio Code'];
+      let index = 0;
+      const total = 2;
+      let timer = null;
+      function show(i){
+        index = (i + total) % total;
+        slidesEl.style.transform = `translateX(${ -index * 100 }%)`;
+        captionEl.textContent = captions[index];
+        dots.forEach(d => d.classList.remove('active'));
+        dots[index].classList.add('active');
+        // accessibility
+        const slideEls = slidesEl.querySelectorAll('.slide');
+        slideEls.forEach((s,si) => s.setAttribute('aria-hidden', si !== index));
+      }
+      function next(){ show(index+1); }
+      function prev(){ show(index-1); }
+      document.getElementById('next').addEventListener('click', () => { next(); resetTimer(); });
+      document.getElementById('prev').addEventListener('click', () => { prev(); resetTimer(); });
+      dots.forEach(d => d.addEventListener('click', (e) => { show(parseInt(e.currentTarget.dataset.index,10)); resetTimer(); }));
+      function startTimer(){ timer = setInterval(next, 3500); }
+      function resetTimer(){ clearInterval(timer); startTimer(); }
+      show(0);
+      startTimer();
+    })();
+  </script>
+</body>
+</html>
